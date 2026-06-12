@@ -1,0 +1,42 @@
+Checking prerequisites...
+[0;32m✓ Podman 4.9.3 found[0m
+[0;32m✓ Ansible 2.16.3 found[0m
+Proceeding...
+
+[1;33mFetching cluster health and topology information...[0m
+
+PLAY [Gather Redis Cluster Status Metrics] *************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [redis-node-1]
+
+TASK [Fetch Cluster Info State] ************************************************
+changed: [redis-node-1]
+
+TASK [Fetch Detailed Cluster Nodes Topology] ***********************************
+changed: [redis-node-1]
+
+TASK [Format and Display Cluster Status Dashboard] *****************************
+ok: [redis-node-1] => 
+  msg:
+  - ==========================================================
+  - '                REDIS CLUSTER DASHBOARD                   '
+  - ==========================================================
+  - '--- OVERALL CLUSTER STATE ---'
+  - - cluster_state:ok
+  - - cluster_known_nodes:6
+  - '----------------------------------------------------------'
+  - '--- TOPOLOGY MANAGEMENT MATRIX ---'
+  - 'Format: [Node ID] [IP:Port] [Role] [Master ID] [Ping] [Pong] [Epoch] [Link State] [Slots/Replication]'
+  - '----------------------------------------------------------'
+  - - 00372d6bbe9769eed1184de5ae651a6b5b6cf9a0 10.10.0.16:6379@16379 slave 962baaf0953f77192610c287e58463039c53df46 0 1781245650000 2 connected
+    - 962baaf0953f77192610c287e58463039c53df46 10.10.0.12:6379@16379 master - 0 1781245649000 2 connected 5461-10922
+    - f2805e647881af87268d607b875f320cfa93b1a7 10.10.0.11:6379@16379 myself,slave d714fd3d4f63754305678cc25e7c80d6efd4f745 0 1781245649000 7 connected
+    - 71e91f33178fa52258e77c94344747f2f3973981 10.10.0.13:6379@16379 master - 0 1781245651126 3 connected 10923-16383
+    - 62d87e69078a2527fe7f8cfeb833f37bd13b976b 10.10.0.14:6379@16379 slave 71e91f33178fa52258e77c94344747f2f3973981 0 1781245650117 3 connected
+    - d714fd3d4f63754305678cc25e7c80d6efd4f745 10.10.0.15:6379@16379 master - 0 1781245650000 7 connected 0-5460
+  - ==========================================================
+
+PLAY RECAP *********************************************************************
+redis-node-1               : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

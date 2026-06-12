@@ -1,0 +1,44 @@
+---
+- name: Install Redis on all nodes
+  hosts: redis_nodes
+  become: yes
+  roles:
+    - redis
+
+- name: Form Redis Cluster
+  hosts: redis-node-1
+  become: yes
+  vars:
+    redis_port: 6379
+    redis_install_dir: "/opt/redis"
+  tasks:
+    - name: Wait for all Redis nodes to be ready
+      wait_for:
+        host: "{{ item }}"
+        port: "{{ redis_port }}"
+        timeout: 60
+      loop:
+        - 10.10.0.11
+        - 10.10.0.12
+        - 10.10.0.13
+        - 10.10.0.14
+        - 10.10.0.15
+        - 10.10.0.16
+
+    - name: Form Redis Cluster
+      shell: >
+        {{ redis_install_dir }}/bin/redis-cli
+        --cluster create
+        10.10.0.11:6379
+        10.10.0.12:6379
+        10.10.0.13:6379
+        10.10.0.14:6379
+        10.10.0.15:6379
+        10.10.0.16:6379
+        --cluster-replicas 1
+        --cluster-yes
+      register: cluster_result
+
+    - name: Show cluster formation result
+      debug:
+        var: cluster_result.stdout

@@ -1,0 +1,58 @@
+Checking prerequisites...
+[0;32m✓ Podman 4.9.3 found[0m
+[0;32m✓ Ansible 2.16.3 found[0m
+Proceeding...
+
+[1;33mExecuting Phase 5 Comprehensive Post-Upgrade Verification Suite...[0m
+
+PLAY [Phase 5 - Comprehensive Post-Upgrade Health Validation] ******************
+
+TASK [Gathering Facts] *********************************************************
+ok: [redis-node-1]
+
+TASK [5.1 Evaluate Core Data Integrity Base Metrics] ***************************
+changed: [redis-node-1]
+
+TASK [Display Key Retention Integrity Report] **********************************
+ok: [redis-node-1] => 
+  key_retention_check.stdout_lines:
+  - Verifying 1000 keys in Redis Cluster...
+  - ''
+  - 'Verification Summary:'
+  - '  PASS — 1000/1000 keys verified'
+
+TASK [5.2 Validate Active Software Versions Across Clusters] *******************
+changed: [redis-node-1] => (item=1)
+changed: [redis-node-1] => (item=2)
+changed: [redis-node-1] => (item=3)
+changed: [redis-node-1] => (item=4)
+changed: [redis-node-1] => (item=5)
+changed: [redis-node-1] => (item=6)
+
+TASK [Print Software Engine Versions Assertions] *******************************
+ok: [redis-node-1] => (item={'changed': True, 'stdout': 'redis_version:7.2.6', 'stderr': '', 'rc': 0, 'cmd': '/opt/redis/bin/redis-cli -h 10.10.0.11 -p 6379 INFO Server | grep redis_version\n', 'start': '2026-06-12 06:28:16.196553', 'end': '2026-06-12 06:28:16.199510', 'delta': '0:00:00.002957', 'msg': '', 'invocation': {'module_args': {'_raw_params': '/opt/redis/bin/redis-cli -h 10.10.0.11 -p 6379 INFO Server | grep redis_version\n', '_uses_shell': True, 'expand_argument_vars': True, 'stdin_add_newline': True, 'strip_empty_ends': True, 'argv': None, 'chdir': None, 'executable': None, 'creates': None, 'removes': None, 'stdin': None}}, 'stdout_lines': ['redis_version:7.2.6'], 'stderr_lines': [], 'failed': False, 'item': 1, 'ansible_loop_var': 'item'}) => 
+  msg: 'Node 10.10.0.11 is currently running: redis_version:7.2.6'
+ok: [redis-node-1] => (item={'changed': True, 'stdout': 'redis_version:7.2.6', 'stderr': '', 'rc': 0, 'cmd': '/opt/redis/bin/redis-cli -h 10.10.0.12 -p 6379 INFO Server | grep redis_version\n', 'start': '2026-06-12 06:28:16.357730', 'end': '2026-06-12 06:28:16.360795', 'delta': '0:00:00.003065', 'msg': '', 'invocation': {'module_args': {'_raw_params': '/opt/redis/bin/redis-cli -h 10.10.0.12 -p 6379 INFO Server | grep redis_version\n', '_uses_shell': True, 'expand_argument_vars': True, 'stdin_add_newline': True, 'strip_empty_ends': True, 'argv': None, 'chdir': None, 'executable': None, 'creates': None, 'removes': None, 'stdin': None}}, 'stdout_lines': ['redis_version:7.2.6'], 'stderr_lines': [], 'failed': False, 'item': 2, 'ansible_loop_var': 'item'}) => 
+  msg: 'Node 10.10.0.12 is currently running: redis_version:7.2.6'
+ok: [redis-node-1] => (item={'changed': True, 'stdout': 'redis_version:7.2.6', 'stderr': '', 'rc': 0, 'cmd': '/opt/redis/bin/redis-cli -h 10.10.0.13 -p 6379 INFO Server | grep redis_version\n', 'start': '2026-06-12 06:28:16.513192', 'end': '2026-06-12 06:28:16.516187', 'delta': '0:00:00.002995', 'msg': '', 'invocation': {'module_args': {'_raw_params': '/opt/redis/bin/redis-cli -h 10.10.0.13 -p 6379 INFO Server | grep redis_version\n', '_uses_shell': True, 'expand_argument_vars': True, 'stdin_add_newline': True, 'strip_empty_ends': True, 'argv': None, 'chdir': None, 'executable': None, 'creates': None, 'removes': None, 'stdin': None}}, 'stdout_lines': ['redis_version:7.2.6'], 'stderr_lines': [], 'failed': False, 'item': 3, 'ansible_loop_var': 'item'}) => 
+  msg: 'Node 10.10.0.13 is currently running: redis_version:7.2.6'
+ok: [redis-node-1] => (item={'changed': True, 'stdout': 'redis_version:7.2.6', 'stderr': '', 'rc': 0, 'cmd': '/opt/redis/bin/redis-cli -h 10.10.0.14 -p 6379 INFO Server | grep redis_version\n', 'start': '2026-06-12 06:28:16.671248', 'end': '2026-06-12 06:28:16.674106', 'delta': '0:00:00.002858', 'msg': '', 'invocation': {'module_args': {'_raw_params': '/opt/redis/bin/redis-cli -h 10.10.0.14 -p 6379 INFO Server | grep redis_version\n', '_uses_shell': True, 'expand_argument_vars': True, 'stdin_add_newline': True, 'strip_empty_ends': True, 'argv': None, 'chdir': None, 'executable': None, 'creates': None, 'removes': None, 'stdin': None}}, 'stdout_lines': ['redis_version:7.2.6'], 'stderr_lines': [], 'failed': False, 'item': 4, 'ansible_loop_var': 'item'}) => 
+  msg: 'Node 10.10.0.14 is currently running: redis_version:7.2.6'
+ok: [redis-node-1] => (item={'changed': True, 'stdout': 'redis_version:7.2.6', 'stderr': '', 'rc': 0, 'cmd': '/opt/redis/bin/redis-cli -h 10.10.0.15 -p 6379 INFO Server | grep redis_version\n', 'start': '2026-06-12 06:28:16.828888', 'end': '2026-06-12 06:28:16.832410', 'delta': '0:00:00.003522', 'msg': '', 'invocation': {'module_args': {'_raw_params': '/opt/redis/bin/redis-cli -h 10.10.0.15 -p 6379 INFO Server | grep redis_version\n', '_uses_shell': True, 'expand_argument_vars': True, 'stdin_add_newline': True, 'strip_empty_ends': True, 'argv': None, 'chdir': None, 'executable': None, 'creates': None, 'removes': None, 'stdin': None}}, 'stdout_lines': ['redis_version:7.2.6'], 'stderr_lines': [], 'failed': False, 'item': 5, 'ansible_loop_var': 'item'}) => 
+  msg: 'Node 10.10.0.15 is currently running: redis_version:7.2.6'
+ok: [redis-node-1] => (item={'changed': True, 'stdout': 'redis_version:7.2.6', 'stderr': '', 'rc': 0, 'cmd': '/opt/redis/bin/redis-cli -h 10.10.0.16 -p 6379 INFO Server | grep redis_version\n', 'start': '2026-06-12 06:28:16.985157', 'end': '2026-06-12 06:28:16.988434', 'delta': '0:00:00.003277', 'msg': '', 'invocation': {'module_args': {'_raw_params': '/opt/redis/bin/redis-cli -h 10.10.0.16 -p 6379 INFO Server | grep redis_version\n', '_uses_shell': True, 'expand_argument_vars': True, 'stdin_add_newline': True, 'strip_empty_ends': True, 'argv': None, 'chdir': None, 'executable': None, 'creates': None, 'removes': None, 'stdin': None}}, 'stdout_lines': ['redis_version:7.2.6'], 'stderr_lines': [], 'failed': False, 'item': 6, 'ansible_loop_var': 'item'}) => 
+  msg: 'Node 10.10.0.16 is currently running: redis_version:7.2.6'
+
+TASK [5.3 Verify Full Topology Slot Matrix Allocation Health] ******************
+changed: [redis-node-1]
+
+TASK [Assert Structural Matrix Health Conditions] ******************************
+skipping: [redis-node-1]
+
+TASK [Display Final Phase 5 Structural Clean Pass Verdict] *********************
+ok: [redis-node-1] => 
+  msg: 'SUCCESS: All 16,384 cluster slots are cleanly covered and version alignment is perfect!'
+
+PLAY RECAP *********************************************************************
+redis-node-1               : ok=7    changed=3    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+

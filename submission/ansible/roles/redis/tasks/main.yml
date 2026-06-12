@@ -1,0 +1,93 @@
+---
+# Task 1 - Create redis user
+- name: Create redis user
+  user:
+    name: "{{ redis_user }}"
+    system: yes
+    shell: /bin/false
+    create_home: no
+
+# Task 2 - Create required directories
+- name: Create Redis directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ redis_user }}"
+    group: "{{ redis_user }}"
+    mode: '0755'
+  loop:
+    - "{{ redis_install_dir }}"
+    - "{{ redis_data_dir }}"
+    - "{{ redis_log_dir }}"
+
+# Task 3 - Download Redis source code
+- name: Download Redis {{ redis_version }}
+  get_url:
+    url: "https://download.redis.io/releases/redis-{{ redis_version }}.tar.gz"
+    dest: "/tmp/redis-{{ redis_version }}.tar.gz"
+
+# Task 4 - Extract Redis source code
+- name: Extract Redis source code
+  unarchive:
+    src: "/tmp/redis-{{ redis_version }}.tar.gz"
+    dest: "/tmp/"
+    remote_src: yes
+
+# Task 5 - Compile Redis from source
+- name: Compile Redis from source
+  make:
+    chdir: "/tmp/redis-{{ redis_version }}"
+
+# Task 6 - Install Redis binaries
+- name: Install Redis binaries
+  make:
+    chdir: "/tmp/redis-{{ redis_version }}"
+    target: install
+    params:
+      PREFIX: "{{ redis_install_dir }}"
+
+# Task 7 - Create Redis config file
+- name: Create Redis config file
+  template:
+    src: redis.conf.j2
+    dest: "{{ redis_install_dir }}/redis.conf"
+    owner: "{{ redis_user }}"
+    group: "{{ redis_user }}"
+    mode: '0640'
+
+# Task 8 - Stop any existing Redis process
+- name: Stop any existing Redis
+  shell: "pkill -f redis-server || true"
+  ignore_errors: yes
+  failed_when: false
+
+# Task 9 - Wait a moment after stopping
+- name: Wait after stopping Redis
+  pause:
+    seconds: 2
+
+# Task 10 - Start Redis directly
+- name: Start Redis server
+  shell: >
+    sudo -u {{ redis_user }}
+    {{ redis_install_dir }}/bin/redis-server
+    {{ redis_install_dir }}/redis.conf
+    --daemonize yes
+    --logfile {{ redis_log_dir }}/redis.log
+    --pidfile /tmp/redis.pid
+
+# Task 11 - Wait for Redis to start
+- name: Wait for Redis to start
+  wait_for:
+    port: "{{ redis_port }}"
+    timeout: 30
+
+# Task 12 - Verify Redis is running
+- name: Verify Redis is running
+  shell: "{{ redis_install_dir }}/bin/redis-cli -p {{ redis_port }} ping"
+  register: redis_ping
+
+# Task 13 - Show Redis status
+- name: Show Redis status
+  debug:
+    msg: "Redis on {{ inventory_hostname }} is {{ redis_ping.stdout }}"

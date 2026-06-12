@@ -1,0 +1,32 @@
+---
+- name: Gather Redis Cluster Status Metrics
+  hosts: redis-node-1
+  become: yes
+  vars:
+    redis_install_dir: "/opt/redis"
+    redis_port: 6379
+
+  tasks:
+    - name: Fetch Cluster Info State
+      shell: "{{ redis_install_dir }}/bin/redis-cli -p {{ redis_port }} cluster info"
+      register: redis_cluster_info
+
+    - name: Fetch Detailed Cluster Nodes Topology
+      shell: "{{ redis_install_dir }}/bin/redis-cli -p {{ redis_port }} cluster nodes"
+      register: redis_cluster_nodes
+
+    - name: Format and Display Cluster Status Dashboard
+      debug:
+        msg:
+          - "=========================================================="
+          - "                REDIS CLUSTER DASHBOARD                   "
+          - "=========================================================="
+          - "--- OVERALL CLUSTER STATE ---"
+          - "{{ redis_cluster_info.stdout_lines | select('match', '^cluster_state:') | list | default(['State unknown']) }}"
+          - "{{ redis_cluster_info.stdout_lines | select('match', '^cluster_known_nodes:') | list | default([]) }}"
+          - "----------------------------------------------------------"
+          - "--- TOPOLOGY MANAGEMENT MATRIX ---"
+          - "Format: [Node ID] [IP:Port] [Role] [Master ID] [Ping] [Pong] [Epoch] [Link State] [Slots/Replication]"
+          - "----------------------------------------------------------"
+          - "{{ redis_cluster_nodes.stdout_lines }}"
+          - "=========================================================="

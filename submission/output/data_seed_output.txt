@@ -1,0 +1,29 @@
+Checking prerequisites...
+[0;32m✓ Podman 4.9.3 found[0m
+[0;32m✓ Ansible 2.16.3 found[0m
+Proceeding...
+
+[1;33mVerifying data integrity across cluster...[0m
+
+PLAY [Verify Redis Cluster data integrity] *************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [redis-node-1]
+
+TASK [Create verify script inside container] ***********************************
+ok: [redis-node-1]
+
+TASK [Run verification script] *************************************************
+changed: [redis-node-1]
+
+TASK [Show verification results] ***********************************************
+ok: [redis-node-1] => 
+  msg:
+  - Verifying 1000 keys in Redis Cluster...
+  - ''
+  - 'Verification Summary:'
+  - '  PASS — 1000/1000 keys verified'
+
+PLAY RECAP *********************************************************************
+redis-node-1               : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

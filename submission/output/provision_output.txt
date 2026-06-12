@@ -1,0 +1,147 @@
+Checking prerequisites...
+[0;32m✓ Podman 4.9.3 found[0m
+[0;32m✓ Ansible 2.16.3 found[0m
+Proceeding...
+
+[1;33mProvisioning Redis Cluster v7.0.15...[0m
+
+PLAY [Install Redis on all nodes] **********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [redis-node-3]
+ok: [redis-node-2]
+ok: [redis-node-1]
+ok: [redis-node-5]
+ok: [redis-node-4]
+ok: [redis-node-6]
+
+TASK [redis : Create redis user] ***********************************************
+ok: [redis-node-2]
+ok: [redis-node-3]
+ok: [redis-node-1]
+ok: [redis-node-4]
+ok: [redis-node-5]
+ok: [redis-node-6]
+
+TASK [redis : Create Redis directories] ****************************************
+ok: [redis-node-2] => (item=/opt/redis)
+ok: [redis-node-1] => (item=/opt/redis)
+ok: [redis-node-3] => (item=/opt/redis)
+ok: [redis-node-5] => (item=/opt/redis)
+ok: [redis-node-4] => (item=/opt/redis)
+ok: [redis-node-3] => (item=/var/lib/redis)
+ok: [redis-node-5] => (item=/var/lib/redis)
+ok: [redis-node-1] => (item=/var/lib/redis)
+ok: [redis-node-4] => (item=/var/lib/redis)
+ok: [redis-node-2] => (item=/var/lib/redis)
+ok: [redis-node-3] => (item=/var/log/redis)
+ok: [redis-node-1] => (item=/var/log/redis)
+ok: [redis-node-5] => (item=/var/log/redis)
+ok: [redis-node-4] => (item=/var/log/redis)
+ok: [redis-node-2] => (item=/var/log/redis)
+ok: [redis-node-6] => (item=/opt/redis)
+ok: [redis-node-6] => (item=/var/lib/redis)
+ok: [redis-node-6] => (item=/var/log/redis)
+
+TASK [redis : Download Redis 7.0.15] *******************************************
+ok: [redis-node-4]
+ok: [redis-node-5]
+ok: [redis-node-3]
+ok: [redis-node-2]
+ok: [redis-node-1]
+ok: [redis-node-6]
+
+TASK [redis : Extract Redis source code] ***************************************
+ok: [redis-node-4]
+ok: [redis-node-1]
+ok: [redis-node-2]
+ok: [redis-node-3]
+ok: [redis-node-5]
+ok: [redis-node-6]
+
+TASK [redis : Compile Redis from source] ***************************************
+changed: [redis-node-1]
+changed: [redis-node-4]
+changed: [redis-node-2]
+changed: [redis-node-3]
+changed: [redis-node-5]
+changed: [redis-node-6]
+
+TASK [redis : Install Redis binaries] ******************************************
+changed: [redis-node-1]
+changed: [redis-node-2]
+changed: [redis-node-5]
+changed: [redis-node-3]
+changed: [redis-node-4]
+changed: [redis-node-6]
+
+TASK [redis : Create Redis config file] ****************************************
+ok: [redis-node-3]
+ok: [redis-node-1]
+ok: [redis-node-2]
+ok: [redis-node-5]
+ok: [redis-node-4]
+ok: [redis-node-6]
+
+TASK [redis : Stop any existing Redis] *****************************************
+changed: [redis-node-2]
+changed: [redis-node-4]
+changed: [redis-node-5]
+changed: [redis-node-1]
+changed: [redis-node-3]
+changed: [redis-node-6]
+
+TASK [redis : Wait after stopping Redis] ***************************************
+Pausing for 2 seconds
+(ctrl+C then 'C' = continue early, ctrl+C then 'A' = abort)
+ok: [redis-node-1]
+
+TASK [redis : Start Redis server] **********************************************
+changed: [redis-node-1]
+changed: [redis-node-2]
+changed: [redis-node-4]
+changed: [redis-node-5]
+changed: [redis-node-3]
+changed: [redis-node-6]
+
+TASK [redis : Wait for Redis to start] *****************************************
+ok: [redis-node-1]
+ok: [redis-node-3]
+ok: [redis-node-2]
+fatal: [redis-node-5]: FAILED! => changed=false 
+  elapsed: 30
+  msg: Timeout when waiting for 127.0.0.1:6379
+fatal: [redis-node-4]: FAILED! => changed=false 
+  elapsed: 30
+  msg: Timeout when waiting for 127.0.0.1:6379
+fatal: [redis-node-6]: FAILED! => changed=false 
+  elapsed: 30
+  msg: Timeout when waiting for 127.0.0.1:6379
+
+TASK [redis : Verify Redis is running] *****************************************
+changed: [redis-node-2]
+changed: [redis-node-1]
+changed: [redis-node-3]
+
+TASK [redis : Show Redis status] ***********************************************
+ok: [redis-node-1] => 
+  msg: Redis on redis-node-1 is PONG
+ok: [redis-node-2] => 
+  msg: Redis on redis-node-2 is PONG
+ok: [redis-node-3] => 
+  msg: Redis on redis-node-3 is PONG
+
+PLAY [Form Redis Cluster] ******************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [redis-node-1]
+
+TASK [Wait for all Redis nodes to be ready] ************************************
+ok: [redis-node-1] => (item=10.10.0.11)
+ok: [redis-node-1] => (item=10.10.0.12)
+ok: [redis-node-1] => (item=10.10.0.13)
+failed: [redis-node-1] (item=10.10.0.14) => changed=false 
+  ansible_loop_var: item
+  elapsed: 60
+  item: 10.10.0.14
+  msg: Timeout when waiting for 10.10.0.14:6379

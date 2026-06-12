@@ -1,0 +1,312 @@
+Checking prerequisites...
+[0;32m✓ Podman 4.9.3 found[0m
+[0;32m✓ Ansible 2.16.3 found[0m
+Proceeding...
+
+[1;33mLaunching Zero-Downtime Multi-Stage Rolling Upgrade to v7.2.6...[0m
+
+PLAY [Phase 4 - Rolling Upgrade Replicas] **************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [redis-node-4]
+
+TASK [1.1 Print current Replica node] ******************************************
+ok: [redis-node-4] => 
+  msg: '>>>> Upgrading Backup Replica Node: redis-node-4 (localhost) <<<<'
+
+TASK [1.2 Download target Redis version 7.2.6] *********************************
+ok: [redis-node-4]
+
+TASK [1.3 Extract target Redis source code] ************************************
+ok: [redis-node-4]
+
+TASK [1.4 Compile target Redis from source code] *******************************
+changed: [redis-node-4]
+
+TASK [1.5 Stop the active running Redis instance safely] ***********************
+changed: [redis-node-4]
+
+TASK [1.6 Install target Redis binaries] ***************************************
+changed: [redis-node-4]
+
+TASK [1.7 Restart the upgraded Redis server engine] ****************************
+changed: [redis-node-4]
+
+TASK [1.8 Wait for Redis network port to open up] ******************************
+ok: [redis-node-4]
+
+TASK [1.9 Allow time for Replica to synchronize data] **************************
+Pausing for 10 seconds
+(ctrl+C then 'C' = continue early, ctrl+C then 'A' = abort)
+ok: [redis-node-4]
+
+TASK [1.10 Validate upgraded node status] **************************************
+changed: [redis-node-4]
+
+TASK [1.11 Print confirmation for this Replica node] ***************************
+ok: [redis-node-4] => 
+  msg: 'Replica redis-node-4 is successfully upgraded to v7.2.6! Ping response: PONG'
+
+PLAY [Phase 4 - Rolling Upgrade Replicas] **************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [redis-node-5]
+
+TASK [1.1 Print current Replica node] ******************************************
+ok: [redis-node-5] => 
+  msg: '>>>> Upgrading Backup Replica Node: redis-node-5 (localhost) <<<<'
+
+TASK [1.2 Download target Redis version 7.2.6] *********************************
+ok: [redis-node-5]
+
+TASK [1.3 Extract target Redis source code] ************************************
+changed: [redis-node-5]
+
+TASK [1.4 Compile target Redis from source code] *******************************
+changed: [redis-node-5]
+
+TASK [1.5 Stop the active running Redis instance safely] ***********************
+changed: [redis-node-5]
+
+TASK [1.6 Install target Redis binaries] ***************************************
+changed: [redis-node-5]
+
+TASK [1.7 Restart the upgraded Redis server engine] ****************************
+changed: [redis-node-5]
+
+TASK [1.8 Wait for Redis network port to open up] ******************************
+ok: [redis-node-5]
+
+TASK [1.9 Allow time for Replica to synchronize data] **************************
+Pausing for 10 seconds
+(ctrl+C then 'C' = continue early, ctrl+C then 'A' = abort)
+ok: [redis-node-5]
+
+TASK [1.10 Validate upgraded node status] **************************************
+changed: [redis-node-5]
+
+TASK [1.11 Print confirmation for this Replica node] ***************************
+ok: [redis-node-5] => 
+  msg: 'Replica redis-node-5 is successfully upgraded to v7.2.6! Ping response: PONG'
+
+PLAY [Phase 4 - Rolling Upgrade Replicas] **************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [redis-node-6]
+
+TASK [1.1 Print current Replica node] ******************************************
+ok: [redis-node-6] => 
+  msg: '>>>> Upgrading Backup Replica Node: redis-node-6 (localhost) <<<<'
+
+TASK [1.2 Download target Redis version 7.2.6] *********************************
+ok: [redis-node-6]
+
+TASK [1.3 Extract target Redis source code] ************************************
+changed: [redis-node-6]
+
+TASK [1.4 Compile target Redis from source code] *******************************
+changed: [redis-node-6]
+
+TASK [1.5 Stop the active running Redis instance safely] ***********************
+changed: [redis-node-6]
+
+TASK [1.6 Install target Redis binaries] ***************************************
+changed: [redis-node-6]
+
+TASK [1.7 Restart the upgraded Redis server engine] ****************************
+changed: [redis-node-6]
+
+TASK [1.8 Wait for Redis network port to open up] ******************************
+ok: [redis-node-6]
+
+TASK [1.9 Allow time for Replica to synchronize data] **************************
+Pausing for 10 seconds
+(ctrl+C then 'C' = continue early, ctrl+C then 'A' = abort)
+ok: [redis-node-6]
+
+TASK [1.10 Validate upgraded node status] **************************************
+changed: [redis-node-6]
+
+TASK [1.11 Print confirmation for this Replica node] ***************************
+ok: [redis-node-6] => 
+  msg: 'Replica redis-node-6 is successfully upgraded to v7.2.6! Ping response: PONG'
+
+PLAY [Phase 4 - Controlled Failover and Master Upgrades] ***********************
+
+TASK [Gathering Facts] *********************************************************
+ok: [redis-node-1]
+
+TASK [2.1 Print current Master node] *******************************************
+ok: [redis-node-1] => 
+  msg: '>>>> Initiating Zero-Downtime Upgrade on Primary Master Node: redis-node-1 <<<<'
+
+TASK [2.2 Identify the IP of the upgraded replica node tracking this master] ***
+changed: [redis-node-1 -> localhost]
+
+TASK [2.3 Display target replica chosen for temporary promotion] ***************
+ok: [redis-node-1] => 
+  msg: 'Paired upgraded replica IP detected: '
+
+TASK [2.4 Trigger CLUSTER FAILOVER command on the backup replica node] *********
+skipping: [redis-node-1]
+
+TASK [2.5 Await topology convergence window] ***********************************
+Pausing for 15 seconds
+(ctrl+C then 'C' = continue early, ctrl+C then 'A' = abort)
+ok: [redis-node-1]
+
+TASK [2.6 Download target Redis version 7.2.6 for old master] ******************
+ok: [redis-node-1]
+
+TASK [2.7 Extract source archive package] **************************************
+changed: [redis-node-1]
+
+TASK [2.8 Compile old master target binaries] **********************************
+changed: [redis-node-1]
+
+TASK [2.9 Shut down old server engine instance safely] *************************
+changed: [redis-node-1]
+
+TASK [2.10 Swap engine binaries to target software version] ********************
+changed: [redis-node-1]
+
+TASK [2.11 Turn server engine back on] *****************************************
+changed: [redis-node-1]
+
+TASK [2.12 Wait for network socket activation] *********************************
+ok: [redis-node-1]
+
+TASK [2.13 Allow old master node to handshake back into cluster as replica] ****
+Pausing for 10 seconds
+(ctrl+C then 'C' = continue early, ctrl+C then 'A' = abort)
+ok: [redis-node-1]
+
+TASK [2.14 Verify node component stabilization] ********************************
+changed: [redis-node-1]
+
+TASK [2.15 Display final operational statement status] *************************
+ok: [redis-node-1] => 
+  msg: 'Node redis-node-1 successfully shifted, updated, and re-joined. Status: PONG'
+
+PLAY [Phase 4 - Controlled Failover and Master Upgrades] ***********************
+
+TASK [Gathering Facts] *********************************************************
+ok: [redis-node-2]
+
+TASK [2.1 Print current Master node] *******************************************
+ok: [redis-node-2] => 
+  msg: '>>>> Initiating Zero-Downtime Upgrade on Primary Master Node: redis-node-2 <<<<'
+
+TASK [2.2 Identify the IP of the upgraded replica node tracking this master] ***
+changed: [redis-node-2 -> localhost]
+
+TASK [2.3 Display target replica chosen for temporary promotion] ***************
+ok: [redis-node-2] => 
+  msg: 'Paired upgraded replica IP detected: '
+
+TASK [2.4 Trigger CLUSTER FAILOVER command on the backup replica node] *********
+skipping: [redis-node-2]
+
+TASK [2.5 Await topology convergence window] ***********************************
+Pausing for 15 seconds
+(ctrl+C then 'C' = continue early, ctrl+C then 'A' = abort)
+ok: [redis-node-2]
+
+TASK [2.6 Download target Redis version 7.2.6 for old master] ******************
+ok: [redis-node-2]
+
+TASK [2.7 Extract source archive package] **************************************
+changed: [redis-node-2]
+
+TASK [2.8 Compile old master target binaries] **********************************
+changed: [redis-node-2]
+
+TASK [2.9 Shut down old server engine instance safely] *************************
+changed: [redis-node-2]
+
+TASK [2.10 Swap engine binaries to target software version] ********************
+changed: [redis-node-2]
+
+TASK [2.11 Turn server engine back on] *****************************************
+changed: [redis-node-2]
+
+TASK [2.12 Wait for network socket activation] *********************************
+ok: [redis-node-2]
+
+TASK [2.13 Allow old master node to handshake back into cluster as replica] ****
+Pausing for 10 seconds
+(ctrl+C then 'C' = continue early, ctrl+C then 'A' = abort)
+ok: [redis-node-2]
+
+TASK [2.14 Verify node component stabilization] ********************************
+changed: [redis-node-2]
+
+TASK [2.15 Display final operational statement status] *************************
+ok: [redis-node-2] => 
+  msg: 'Node redis-node-2 successfully shifted, updated, and re-joined. Status: PONG'
+
+PLAY [Phase 4 - Controlled Failover and Master Upgrades] ***********************
+
+TASK [Gathering Facts] *********************************************************
+ok: [redis-node-3]
+
+TASK [2.1 Print current Master node] *******************************************
+ok: [redis-node-3] => 
+  msg: '>>>> Initiating Zero-Downtime Upgrade on Primary Master Node: redis-node-3 <<<<'
+
+TASK [2.2 Identify the IP of the upgraded replica node tracking this master] ***
+changed: [redis-node-3 -> localhost]
+
+TASK [2.3 Display target replica chosen for temporary promotion] ***************
+ok: [redis-node-3] => 
+  msg: 'Paired upgraded replica IP detected: '
+
+TASK [2.4 Trigger CLUSTER FAILOVER command on the backup replica node] *********
+skipping: [redis-node-3]
+
+TASK [2.5 Await topology convergence window] ***********************************
+Pausing for 15 seconds
+(ctrl+C then 'C' = continue early, ctrl+C then 'A' = abort)
+ok: [redis-node-3]
+
+TASK [2.6 Download target Redis version 7.2.6 for old master] ******************
+ok: [redis-node-3]
+
+TASK [2.7 Extract source archive package] **************************************
+changed: [redis-node-3]
+
+TASK [2.8 Compile old master target binaries] **********************************
+changed: [redis-node-3]
+
+TASK [2.9 Shut down old server engine instance safely] *************************
+changed: [redis-node-3]
+
+TASK [2.10 Swap engine binaries to target software version] ********************
+changed: [redis-node-3]
+
+TASK [2.11 Turn server engine back on] *****************************************
+changed: [redis-node-3]
+
+TASK [2.12 Wait for network socket activation] *********************************
+ok: [redis-node-3]
+
+TASK [2.13 Allow old master node to handshake back into cluster as replica] ****
+Pausing for 10 seconds
+(ctrl+C then 'C' = continue early, ctrl+C then 'A' = abort)
+ok: [redis-node-3]
+
+TASK [2.14 Verify node component stabilization] ********************************
+changed: [redis-node-3]
+
+TASK [2.15 Display final operational statement status] *************************
+ok: [redis-node-3] => 
+  msg: 'Node redis-node-3 successfully shifted, updated, and re-joined. Status: PONG'
+
+PLAY RECAP *********************************************************************
+redis-node-1               : ok=15   changed=7    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+redis-node-2               : ok=15   changed=7    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+redis-node-3               : ok=15   changed=7    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+redis-node-4               : ok=12   changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+redis-node-5               : ok=12   changed=6    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+redis-node-6               : ok=12   changed=6    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

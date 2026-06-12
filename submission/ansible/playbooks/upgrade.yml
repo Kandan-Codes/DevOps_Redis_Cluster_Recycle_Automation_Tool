@@ -1,0 +1,163 @@
+---
+# ====================================================================
+# STAGE 1: UPGRADE REPLICA NODES FIRST (ONE-BY-ONE)
+# ====================================================================
+- name: Phase 4 - Rolling Upgrade Replicas
+  hosts: replicas
+  serial: 1  # Forces Ansible to process containers ONE-BY-ONE
+  become: yes
+  vars:
+    redis_install_dir: "/opt/redis"
+    redis_port: 6379
+    redis_user: "redis"
+    redis_log_dir: "/var/log/redis"
+
+  tasks:
+    - name: 1.1 Print current Replica node
+      debug:
+        msg: ">>>> Upgrading Backup Replica Node: {{ inventory_hostname }} ({{ ansible_host }}) <<<<"
+
+    - name: 1.2 Download target Redis version {{ target_version }}
+      get_url:
+        url: "https://download.redis.io/releases/redis-{{ target_version }}.tar.gz"
+        dest: "/tmp/redis-{{ target_version }}.tar.gz"
+
+    - name: 1.3 Extract target Redis source code
+      unarchive:
+        src: "/tmp/redis-{{ target_version }}.tar.gz"
+        dest: "/tmp/"
+        remote_src: yes
+
+    - name: 1.4 Compile target Redis from source code
+      make:
+        chdir: "/tmp/redis-{{ target_version }}"
+
+    - name: 1.5 Stop the active running Redis instance safely
+      shell: "pkill -f redis-server || true"
+      ignore_errors: yes
+      failed_when: false
+
+    - name: 1.6 Install target Redis binaries
+      make:
+        chdir: "/tmp/redis-{{ target_version }}"
+        target: install
+        params:
+          PREFIX: "{{ redis_install_dir }}"
+
+    - name: 1.7 Restart the upgraded Redis server engine
+      shell: >
+        sudo -u {{ redis_user }}
+        {{ redis_install_dir }}/bin/redis-server
+        {{ redis_install_dir }}/redis.conf
+        --daemonize yes
+        --logfile {{ redis_log_dir }}/redis.log
+        --pidfile /tmp/redis.pid
+
+    - name: 1.8 Wait for Redis network port to open up
+      wait_for:
+        port: "{{ redis_port }}"
+        timeout: 45
+
+    - name: 1.9 Allow time for Replica to synchronize data
+      pause:
+        seconds: 10
+
+    - name: 1.10 Validate upgraded node status
+      shell: "{{ redis_install_dir }}/bin/redis-cli -p {{ redis_port }} ping"
+      register: replica_ping
+
+    - name: 1.11 Print confirmation for this Replica node
+      debug:
+        msg: "Replica {{ inventory_hostname }} is successfully upgraded to v{{ target_version }}! Ping response: {{ replica_ping.stdout }}"
+
+
+# ====================================================================
+# STAGE 2: UPGRADE MASTER NODES (WITH CONTROLLED FAILOVER)
+# ====================================================================
+- name: Phase 4 - Controlled Failover and Master Upgrades
+  hosts: masters
+  serial: 1  # Forces Ansible to process master nodes ONE-BY-ONE
+  become: yes
+  vars:
+    redis_install_dir: "/opt/redis"
+    redis_port: 6379
+    redis_user: "redis"
+    redis_log_dir: "/var/log/redis"
+
+  tasks:
+    - name: 2.1 Print current Master node
+      debug:
+        msg: ">>>> Initiating Zero-Downtime Upgrade on Primary Master Node: {{ inventory_hostname }} <<<<"
+
+    - name: 2.2 Identify the IP of the upgraded replica node tracking this master
+      shell: >
+        {{ redis_install_dir }}/bin/redis-cli -p {{ redis_port }} cluster nodes | 
+        grep 'slave' | grep 'connected' | grep "{{ ansible_host }}" | awk '{print $2}' | cut -d: -f1
+      register: paired_replica_ip
+      delegate_to: localhost
+      become: no
+
+    - name: 2.3 Display target replica chosen for temporary promotion
+      debug:
+        msg: "Paired upgraded replica IP detected: {{ paired_replica_ip.stdout }}"
+
+    - name: 2.4 Trigger CLUSTER FAILOVER command on the backup replica node
+      shell: "{{ redis_install_dir }}/bin/redis-cli -h {{ paired_replica_ip.stdout }} -p {{ redis_port }} CLUSTER FAILOVER"
+      when: paired_replica_ip.stdout != ""
+
+    - name: 2.5 Await topology convergence window
+      pause:
+        seconds: 15
+
+    - name: 2.6 Download target Redis version {{ target_version }} for old master
+      get_url:
+        url: "https://download.redis.io/releases/redis-{{ target_version }}.tar.gz"
+        dest: "/tmp/redis-{{ target_version }}.tar.gz"
+
+    - name: 2.7 Extract source archive package
+      unarchive:
+        src: "/tmp/redis-{{ target_version }}.tar.gz"
+        dest: "/tmp/"
+        remote_src: yes
+
+    - name: 2.8 Compile old master target binaries
+      make:
+        chdir: "/tmp/redis-{{ target_version }}"
+
+    - name: 2.9 Shut down old server engine instance safely
+      shell: "pkill -f redis-server || true"
+      ignore_errors: yes
+      failed_when: false
+
+    - name: 2.10 Swap engine binaries to target software version
+      make:
+        chdir: "/tmp/redis-{{ target_version }}"
+        target: install
+        params:
+          PREFIX: "{{ redis_install_dir }}"
+
+    - name: 2.11 Turn server engine back on
+      shell: >
+        sudo -u {{ redis_user }}
+        {{ redis_install_dir }}/bin/redis-server
+        {{ redis_install_dir }}/redis.conf
+        --daemonize yes
+        --logfile {{ redis_log_dir }}/redis.log
+        --pidfile /tmp/redis.pid
+
+    - name: 2.12 Wait for network socket activation
+      wait_for:
+        port: "{{ redis_port }}"
+        timeout: 45
+
+    - name: 2.13 Allow old master node to handshake back into cluster as replica
+      pause:
+        seconds: 10
+
+    - name: 2.14 Verify node component stabilization
+      shell: "{{ redis_install_dir }}/bin/redis-cli -p {{ redis_port }} ping"
+      register: master_node_status
+
+    - name: 2.15 Display final operational statement status
+      debug:
+        msg: "Node {{ inventory_hostname }} successfully shifted, updated, and re-joined. Status: {{ master_node_status.stdout }}"

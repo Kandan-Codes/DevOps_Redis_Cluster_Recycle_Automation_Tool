@@ -1,0 +1,169 @@
+#!/bin/bash
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
+
+BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ANSIBLE_DIR="$BASE_DIR/ansible"
+LOG_FILE="$BASE_DIR/logs/operation_log.txt"
+
+# ─────────────────────────────────────────
+# OPTIONAL FEATURE: STRUCTURED LOGGING PIPELINE
+# ─────────────────────────────────────────
+log_action() {
+    local status="$1"
+    local message="$2"
+    local timestamp=$(date "+%Y-%m-%d %H:%M:%S")
+    # Writes structured text logs tracking timestamps, actions, and outcomes
+    echo "[$timestamp] [STATUS: $status] - $message" >> "$LOG_FILE"
+}
+
+# ─────────────────────────────────────────
+# OPTIONAL FEATURE: AUTO-INSTALLER PRE-CHECKS
+# ─────────────────────────────────────────
+check_prerequisites() {
+    echo "Checking prerequisites..."
+    MISSING_CONTAINER=0
+    MISSING_ANSIBLE=0
+
+    # 1. Evaluate Container Engine Runtime
+    if command -v podman &>/dev/null; then
+        echo -e "${GREEN}✓ Podman $(podman --version | awk '{print $3}') found${NC}"
+    elif command -v docker &>/dev/null; then
+        echo -e "${GREEN}✓ Docker $(docker --version | awk '{print $3}') found${NC}"
+    else
+        echo -e "${RED}✗ Container runtime not found (Docker or Podman)${NC}"
+        MISSING_CONTAINER=1
+    fi
+
+    # 2. Evaluate Ansible Core Presence
+    if command -v ansible-playbook &>/dev/null; then
+        ANSIBLE_VERSION=$(ansible --version | head -1 | awk '{print $3}' | tr -d ']')
+        echo -e "${GREEN}✓ Ansible $ANSIBLE_VERSION found${NC}"
+    else
+        echo -e "${RED}✗ Ansible not found${NC}"
+        MISSING_ANSIBLE=1
+    fi
+
+    # Handle Missing Dependencies with Optional Auto-Install Flag Logic
+    if [ $MISSING_CONTAINER -eq 1 ] || [ $MISSING_ANSIBLE -eq 1 ]; then
+        if [[ "$AUTO_INSTALL_FLAG" == "true" ]]; then
+            echo -e "${YELLOW}Warning: Missing dependencies detected. Launching automatic installer...${NC}"
+            read -p "Are you sure you want to install missing dependencies automatically? (y/n): " confirm
+            if [[ "$confirm" == "y" || "$confirm" == "Y" ]]; then
+                log_action "INFO" "User consented to automatic system updates installation loop."
+                sudo apt update
+                [ $MISSING_CONTAINER -eq 1 ] && sudo apt install -y podman podman-compose
+                [ $MISSING_ANSIBLE -eq 1 ] && sudo apt install -y ansible
+                echo -e "${GREEN}Dependencies installed successfully! Please re-run your command.${NC}"
+                log_action "SUCCESS" "System auto-installer loops cleared dependencies successfully."
+                exit 0
+            else
+                echo -e "${RED}Installation cancelled by user.${NC}"
+                exit 1
+            fi
+        else
+            echo -e "${RED}Error: Prerequisites validation failed.${NC}"
+            echo "To fix automatically, pass the optional install flag: ./redis-tool <command> --auto-install"
+            log_action "ERROR" "Prerequisite validation checks failed on host machine environment rules."
+            exit 1
+        fi
+    fi
+
+    echo "Proceeding..."
+    echo ""
+}
+
+provision() {
+    local version="7.0.15"
+    echo -e "${YELLOW}Provisioning Redis Cluster v$version...${NC}"
+    log_action "START" "Beginning Phase 1 Cluster Provisioning deployment process loop."
+    cd "$ANSIBLE_DIR"
+    ansible-playbook playbooks/provision.yml -e "redis_version=$version"
+    
+    if [ $? -eq 0 ]; then
+        log_action "SUCCESS" "Phase 1 Provisioning process completed with clean cluster allocation metrics."
+    else
+        log_action "FAILED" "Phase 1 Provisioning failed during execution run."
+    fi
+}
+
+data() {
+    local subcommand="$1"
+    shift
+
+    case "$subcommand" in
+        seed)
+            local keys=1000
+            while [[ $# -gt 0 ]]; do
+                case $1 in
+                    --keys) keys="$2"; shift 2 ;;
+                    *) shift ;;
+                esac
+            done
+            echo -e "${YELLOW}Seeding $keys keys into Redis Cluster...${NC}"
+            log_action "START" "Seeding data transaction loop mapping keys directly onto master slots matrix."
+            cd "$ANSIBLE_DIR"
+            ansible-playbook playbooks/data_seed.yml -e "total_keys=$keys"
+            ;;
+        verify)
+            echo -e "${YELLOW}Verifying data integrity across cluster...${NC}"
+            log_action "START" "Executing Phase 2 data check verification queries cycle."
+            cd "$ANSIBLE_DIR"
+            ansible-playbook playbooks/data_verify.yml
+            ;;
+    esac
+}
+
+status() {
+    echo -e "${YELLOW}Fetching cluster health and topology information...${NC}"
+    log_action "QUERY" "User extracted live dashboard cluster metrics visualization map."
+    cd "$ANSIBLE_DIR"
+    ansible-playbook playbooks/status.yml
+}
+
+upgrade() {
+    local target_version="7.2.6"
+    while [[ $# -gt 0 ]]; do
+        case $1 in
+            --target-version) target_version="$2"; shift 2 ;;
+            *) shift ;;
+        esac
+    done
+
+    echo -e "${YELLOW}Launching Zero-Downtime Multi-Stage Rolling Upgrade to v$target_version...${NC}"
+    log_action "UPGRADE" "Initiating Phase 4 rolling migrations path across replicas and active masters."
+    cd "$ANSIBLE_DIR"
+    ansible-playbook playbooks/upgrade.yml -e "target_version=$target_version"
+}
+
+verify() {
+    echo -e "${YELLOW}Executing Phase 5 Comprehensive Post-Upgrade Verification Suite...${NC}"
+    log_action "AUDIT" "Launching full environment structural checks tracking slots mapping variables."
+    cd "$ANSIBLE_DIR"
+    ansible-playbook playbooks/verify_full.yml
+}
+
+# ─────────────────────────────────────────
+# CLI ARGUMENTS INTERFACE PARSER
+# ─────────────────────────────────────────
+# Detect if the optional flag exists anywhere in the input parameters array
+if [[ "$*" == *"--auto-install"* ]]; then
+    AUTO_INSTALL_FLAG="true"
+fi
+
+check_prerequisites
+
+case "$1" in
+    provision) shift; provision "$@" ;;
+    data) shift; data "$@" ;;
+    status) shift; status "$@" ;;
+    upgrade) shift; upgrade "$@" ;;
+    verify) shift; verify "$@" ;;
+    *)
+        echo "Usage: ./redis-tool {provision|data|status|upgrade|verify} [--auto-install]"
+        ;;
+esac
